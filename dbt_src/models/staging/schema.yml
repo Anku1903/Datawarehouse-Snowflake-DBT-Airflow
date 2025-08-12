@@ -1,0 +1,337 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: "Staged transaction data with data type conversions and calculated fields"
+    columns:
+      - name: transaction_id
+        description: "Unique identifier for each transaction"
+        tests:
+          - not_null
+          - unique
+      - name: store_id
+        description: "Foreign key to stores table"
+        tests:
+          - not_null
+      - name: payment_method_id
+        description: "Foreign key to payment_methods table"
+        tests:
+          - not_null
+      - name: voucher_id
+        description: "Foreign key to vouchers table (nullable)"
+      - name: user_id
+        description: "Foreign key to users table (nullable for non-members)"
+      - name: original_amount
+        description: "Original transaction amount before discounts"
+        tests:
+          - not_null
+          - positive_values
+      - name: discount_applied
+        description: "Discount amount applied to transaction"
+        tests:
+          - not_null
+      - name: final_amount
+        description: "Final transaction amount after discounts"
+        tests:
+          - not_null
+          - positive_values
+      - name: transaction_timestamp
+        description: "Timestamp when transaction was created"
+        tests:
+          - not_null
+      - name: discount_percentage
+        description: "Calculated discount percentage"
+        tests:
+          - not_null
+          - positive_values
+
+  - name: stg_transaction_items
+    description: "Staged transaction items data with data type conversions and validation"
+    columns:
+      - name: transaction_id
+        description: "Foreign key to transactions table"
+        tests:
+          - not_null
+      - name: item_id
+        description: "Foreign key to menu_items table"
+        tests:
+          - not_null
+      - name: quantity
+        description: "Quantity of items purchased"
+        tests:
+          - not_null
+          - positive_values
+      - name: unit_price
+        description: "Price per unit of the item"
+        tests:
+          - not_null
+          - positive_values
+      - name: subtotal
+        description: "Subtotal for this item"
+        tests:
+          - not_null
+          - positive_values
+      - name: item_timestamp
+        description: "Timestamp when item was added to transaction"
+        tests:
+          - not_null
+      - name: calculated_subtotal
+        description: "Calculated subtotal (quantity * unit_price)"
+        tests:
+          - not_null
+          - positive_values
+      - name: price_accuracy_flag
+        description: "Flag indicating if calculated and provided subtotals match"
+
+  - name: stg_users
+    description: "Staged user data with demographics and calculated fields"
+    columns:
+      - name: user_id
+        description: "Unique identifier for each user"
+        tests:
+          - not_null
+          - unique
+      - name: gender
+        description: "User gender (standardized)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['male', 'female', 'other']
+      - name: birthdate
+        description: "User date of birth"
+        tests:
+          - not_null
+      - name: registered_at
+        description: "Timestamp when user registered"
+        tests:
+          - not_null
+      - name: age
+        description: "Calculated age of user"
+        tests:
+          - not_null
+          - positive_values
+      - name: age_group
+        description: "Age group classification"
+        tests:
+          - not_null
+      - name: standardized_gender
+        description: "Standardized gender field"
+        tests:
+          - not_null
+      - name: days_since_registration
+        description: "Days since user registered"
+        tests:
+          - not_null
+          - positive_values
+      - name: customer_lifecycle_stage
+        description: "Customer lifecycle stage classification"
+        tests:
+          - not_null
+
+  - name: stg_stores
+    description: "Staged store data with location information and classifications"
+    columns:
+      - name: store_id
+        description: "Unique identifier for each store"
+        tests:
+          - not_null
+          - unique
+      - name: store_name
+        description: "Name of the store"
+        tests:
+          - not_null
+      - name: street
+        description: "Street address of the store"
+        tests:
+          - not_null
+      - name: postal_code
+        description: "Postal code of the store location"
+        tests:
+          - not_null
+      - name: city
+        description: "City where store is located"
+        tests:
+          - not_null
+      - name: state
+        description: "State where store is located"
+        tests:
+          - not_null
+      - name: latitude
+        description: "Geographic latitude coordinate"
+      - name: longitude
+        description: "Geographic longitude coordinate"
+      - name: has_coordinates
+        description: "Flag indicating if store has valid coordinates"
+        tests:
+          - not_null
+      - name: state_abbreviation
+        description: "Abbreviated state name"
+        tests:
+          - not_null
+      - name: store_area_category
+        description: "Store area classification"
+        tests:
+          - not_null
+      - name: valid_coordinates_flag
+        description: "Flag indicating if coordinates are within valid ranges"
+
+  - name: stg_menu_items
+    description: "Staged menu items data with product classifications and pricing tiers"
+    columns:
+      - name: item_id
+        description: "Unique identifier for each menu item"
+        tests:
+          - not_null
+          - unique
+      - name: item_name
+        description: "Name of the menu item"
+        tests:
+          - not_null
+      - name: category
+        description: "Product category (standardized)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['coffee', 'non-coffee']
+      - name: price
+        description: "Price of the menu item"
+        tests:
+          - not_null
+          - positive_values
+      - name: is_seasonal
+        description: "Flag indicating if item is seasonal"
+        tests:
+          - not_null
+      - name: available_from
+        description: "Start date for seasonal availability"
+      - name: available_to
+        description: "End date for seasonal availability"
+      - name: has_seasonal_dates
+        description: "Flag indicating if seasonal item has valid dates"
+        tests:
+          - not_null
+      - name: seasonal_duration_days
+        description: "Duration of seasonal availability in days"
+      - name: product_type
+        description: "Product type classification"
+        tests:
+          - not_null
+      - name: price_tier
+        description: "Price tier classification"
+        tests:
+          - not_null
+      - name: availability_status
+        description: "Availability status description"
+        tests:
+          - not_null
+      - name: valid_price_flag
+        description: "Flag indicating if price is valid"
+        tests:
+          - not_null
+      - name: valid_seasonal_dates_flag
+        description: "Flag indicating if seasonal dates are valid"
+
+  - name: stg_payment_methods
+    description: "Staged payment methods data with classifications and groupings"
+    columns:
+      - name: method_id
+        description: "Unique identifier for each payment method"
+        tests:
+          - not_null
+          - unique
+      - name: method_name
+        description: "Name of the payment method"
+        tests:
+          - not_null
+      - name: category
+        description: "Payment method category (standardized)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['cash', 'card', 'ewallet']
+      - name: payment_type
+        description: "Payment type classification"
+        tests:
+          - not_null
+      - name: payment_channel
+        description: "Payment channel classification"
+        tests:
+          - not_null
+      - name: payment_method_group
+        description: "Payment method grouping"
+        tests:
+          - not_null
+      - name: valid_method_name_flag
+        description: "Flag indicating if method name is valid"
+        tests:
+          - not_null
+      - name: valid_category_flag
+        description: "Flag indicating if category is valid"
+        tests:
+          - not_null
+
+  - name: stg_vouchers
+    description: "Staged vouchers data with discount calculations and status tracking"
+    columns:
+      - name: voucher_id
+        description: "Unique identifier for each voucher"
+        tests:
+          - not_null
+          - unique
+      - name: voucher_code
+        description: "Voucher code for redemption"
+        tests:
+          - not_null
+      - name: discount_type
+        description: "Type of discount (standardized)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['percentage', 'fixed']
+      - name: discount_value
+        description: "Value of the discount"
+        tests:
+          - not_null
+          - positive_values
+      - name: valid_from
+        description: "Start date of voucher validity"
+        tests:
+          - not_null
+      - name: valid_to
+        description: "End date of voucher validity"
+        tests:
+          - not_null
+      - name: discount_type_description
+        description: "Human-readable discount type description"
+        tests:
+          - not_null
+      - name: discount_display_value
+        description: "Formatted discount value for display"
+        tests:
+          - not_null
+      - name: validity_duration_days
+        description: "Duration of voucher validity in days"
+      - name: voucher_status
+        description: "Current status of the voucher"
+        tests:
+          - not_null
+      - name: voucher_value_category
+        description: "Voucher value classification"
+        tests:
+          - not_null
+      - name: voucher_campaign_type
+        description: "Voucher campaign type classification"
+        tests:
+          - not_null
+      - name: valid_discount_value_flag
+        description: "Flag indicating if discount value is valid"
+        tests:
+          - not_null
+      - name: valid_date_range_flag
+        description: "Flag indicating if date range is valid"
+        tests:
+          - not_null
+      - name: valid_discount_type_flag
+        description: "Flag indicating if discount type is valid"
+        tests:
+          - not_null

@@ -1,0 +1,486 @@
+version: 2
+
+models:
+  - name: fact_sales
+    description: "Main sales fact table with comprehensive sales metrics and dimension keys"
+    columns:
+      - name: sales_key
+        description: "Surrogate key for sales fact table"
+        tests:
+          - not_null
+          - unique
+      - name: transaction_id
+        description: "Business key for transaction identification"
+        tests:
+          - not_null
+      - name: item_id
+        description: "Business key for item identification"
+        tests:
+          - not_null
+      - name: customer_key
+        description: "Foreign key to customer dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_key
+      - name: store_key
+        description: "Foreign key to store dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_key
+      - name: product_key
+        description: "Foreign key to product dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_key
+      - name: time_key
+        description: "Foreign key to time dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: time_key
+      - name: payment_method_key
+        description: "Foreign key to payment method dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payment_methods')
+              field: payment_method_key
+      - name: voucher_key
+        description: "Foreign key to voucher dimension (nullable)"
+        tests:
+          - relationships:
+              to: ref('dim_vouchers')
+              field: voucher_key
+      - name: sale_date
+        description: "Date of sale"
+        tests:
+          - not_null
+      - name: quantity
+        description: "Quantity sold"
+        tests:
+          - not_null
+          - positive_values
+      - name: unit_price
+        description: "Unit price"
+        tests:
+          - not_null
+          - positive_values
+      - name: subtotal
+        description: "Subtotal amount"
+        tests:
+          - not_null
+          - positive_values
+      - name: final_amount
+        description: "Final transaction amount"
+        tests:
+          - not_null
+          - positive_values
+      - name: discount_applied
+        description: "Discount amount applied"
+        tests:
+          - not_null
+          - positive_values
+
+  - name: fact_customer_behavior
+    description: "Customer behavior fact table with behavioral metrics and interactions"
+    columns:
+      - name: behavior_key
+        description: "Surrogate key for behavior fact table"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Business key for user identification"
+        tests:
+          - not_null
+      - name: customer_key
+        description: "Foreign key to customer dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_key
+      - name: time_key
+        description: "Foreign key to time dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: time_key
+      - name: behavior_date
+        description: "Date of behavior activity"
+        tests:
+          - not_null
+      - name: behavior_type
+        description: "Type of behavior activity"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['daily_activity']
+      - name: rfm_segment
+        description: "RFM segmentation classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Champions', 'Loyal Customers', 'At Risk', 'Can\'t Lose', 'Lost', 'New Customers']
+      - name: value_segment
+        description: "Value-based segmentation"
+        tests:
+          - not_null
+      - name: age_group
+        description: "Customer age group"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['18-24', '25-34', '35-44', '45-54', '55-64', '65+']
+      - name: total_transactions
+        description: "Total transactions by customer"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_spent
+        description: "Total amount spent by customer"
+        tests:
+          - not_null
+          - positive_values
+      - name: engagement_score
+        description: "Customer engagement score"
+        tests:
+          - not_null
+      - name: health_score
+        description: "Customer health score"
+        tests:
+          - not_null
+      - name: activity_status
+        description: "Customer activity status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Active', 'At Risk', 'Inactive', 'Lost']
+
+  - name: fact_store_performance
+    description: "Store performance fact table with operational metrics and insights"
+    columns:
+      - name: performance_key
+        description: "Surrogate key for store performance fact table"
+        tests:
+          - not_null
+          - unique
+      - name: store_id
+        description: "Business key for store identification"
+        tests:
+          - not_null
+      - name: store_key
+        description: "Foreign key to store dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_key
+      - name: time_key
+        description: "Foreign key to time dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: time_key
+      - name: performance_date
+        description: "Date of performance measurement"
+        tests:
+          - not_null
+      - name: performance_type
+        description: "Type of performance measurement"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['daily_performance']
+      - name: store_name
+        description: "Store name"
+        tests:
+          - not_null
+      - name: city
+        description: "Store city"
+        tests:
+          - not_null
+      - name: state
+        description: "Store state"
+        tests:
+          - not_null
+      - name: total_revenue
+        description: "Total revenue generated"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_transactions
+        description: "Total number of transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_customers
+        description: "Number of unique customers"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_daily_revenue
+        description: "Average daily revenue"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_daily_transactions
+        description: "Average daily transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: performance_score
+        description: "Store performance score"
+        tests:
+          - not_null
+      - name: store_health_status
+        description: "Store health status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor', 'Critical']
+      - name: performance_level
+        description: "Performance level classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+
+  - name: fact_product_performance
+    description: "Product performance fact table with sales metrics and analysis"
+    columns:
+      - name: product_performance_key
+        description: "Surrogate key for product performance fact table"
+        tests:
+          - not_null
+          - unique
+      - name: item_id
+        description: "Business key for item identification"
+        tests:
+          - not_null
+      - name: product_key
+        description: "Foreign key to product dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_key
+      - name: time_key
+        description: "Foreign key to time dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: time_key
+      - name: performance_date
+        description: "Date of performance measurement"
+        tests:
+          - not_null
+      - name: performance_type
+        description: "Type of performance measurement"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['daily_performance']
+      - name: item_name
+        description: "Product name"
+        tests:
+          - not_null
+      - name: category
+        description: "Product category"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Coffee', 'Food', 'Merchandise']
+      - name: product_type
+        description: "Product type classification"
+        tests:
+          - not_null
+      - name: price_tier
+        description: "Price tier classification"
+        tests:
+          - not_null
+      - name: is_seasonal
+        description: "Flag indicating if product is seasonal"
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      - name: total_quantity_sold
+        description: "Total quantity sold"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_revenue
+        description: "Total revenue generated"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_customers
+        description: "Number of unique customers"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_stores
+        description: "Number of unique stores"
+        tests:
+          - not_null
+          - positive_values
+      - name: performance_score
+        description: "Product performance score"
+        tests:
+          - not_null
+      - name: product_health_status
+        description: "Product health status"
+        tests:
+          - not_null
+      - name: performance_level
+        description: "Performance level classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent', 'Good', 'Fair', 'Poor']
+      - name: revenue_level
+        description: "Revenue level classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Revenue', 'Medium Revenue', 'Low Revenue']
+      - name: volume_level
+        description: "Volume level classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Volume', 'Medium Volume', 'Low Volume']
+
+  - name: fact_campaign_performance
+    description: "Campaign performance fact table with voucher and marketing metrics"
+    columns:
+      - name: campaign_performance_key
+        description: "Surrogate key for campaign performance fact table"
+        tests:
+          - not_null
+          - unique
+      - name: voucher_id
+        description: "Business key for voucher identification"
+        tests:
+          - not_null
+      - name: voucher_key
+        description: "Foreign key to voucher dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_vouchers')
+              field: voucher_key
+      - name: time_key
+        description: "Foreign key to time dimension"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time')
+              field: time_key
+      - name: performance_date
+        description: "Date of campaign performance"
+        tests:
+          - not_null
+      - name: campaign_type
+        description: "Type of campaign"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['daily_campaign']
+      - name: voucher_code
+        description: "Voucher code"
+        tests:
+          - not_null
+      - name: discount_type
+        description: "Type of discount"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['percentage', 'fixed_amount']
+      - name: discount_value
+        description: "Discount value"
+        tests:
+          - not_null
+          - positive_values
+      - name: minimum_purchase_amount
+        description: "Minimum purchase amount required"
+        tests:
+          - not_null
+          - positive_values
+      - name: usage_limit
+        description: "Maximum number of times voucher can be used"
+        tests:
+          - not_null
+          - positive_values
+      - name: voucher_campaign_type
+        description: "Voucher campaign type"
+        tests:
+          - not_null
+      - name: voucher_status
+        description: "Voucher status"
+        tests:
+          - not_null
+      - name: current_usage_status
+        description: "Current usage status of voucher"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Not Yet Active', 'Expired', 'Fully Redeemed', 'Recently Used', 'Active', 'Unused']
+      - name: total_redemptions
+        description: "Total number of redemptions"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_revenue_with_voucher
+        description: "Total revenue with voucher"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_discount_given
+        description: "Total discount amount given"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_customers
+        description: "Number of unique customers"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_stores
+        description: "Number of unique stores"
+        tests:
+          - not_null
+          - positive_values
+      - name: campaign_roi
+        description: "Campaign return on investment"
+        tests:
+          - not_null
+      - name: roi_level
+        description: "ROI level classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excellent ROI', 'Good ROI', 'Fair ROI', 'Poor ROI']
+      - name: daily_campaign_status
+        description: "Daily campaign status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Not Yet Active', 'Expired', 'Fully Redeemed', 'Recently Active', 'Active', 'Unused']
+      - name: temporal_performance_type
+        description: "Temporal performance type"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Holiday Performance', 'Weekend Performance', 'Weekday Performance', 'No Activity']

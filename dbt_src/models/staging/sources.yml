@@ -1,0 +1,217 @@
+version: 2
+
+sources:
+  - name: raw_data
+    description: "Raw data from coffee shop operations"
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'COFFEE_SHOP_DW') }}"
+    schema: "{{ env_var('SNOWFLAKE_RAW_SCHEMA', 'RAW') }}"
+    
+    tables:
+      - name: transactions
+        description: "Raw transaction data from coffee shop POS system"
+        columns:
+          - name: transaction_id
+            description: "Unique identifier for each transaction"
+            tests:
+              - not_null
+              - unique
+          - name: store_id
+            description: "Foreign key to stores table"
+            tests:
+              - not_null
+          - name: payment_method_id
+            description: "Foreign key to payment_methods table"
+            tests:
+              - not_null
+          - name: voucher_id
+            description: "Foreign key to vouchers table (nullable)"
+          - name: user_id
+            description: "Foreign key to users table (nullable for non-members)"
+          - name: original_amount
+            description: "Original transaction amount before discounts"
+            tests:
+              - not_null
+              - positive_values
+          - name: discount_applied
+            description: "Discount amount applied to transaction"
+            tests:
+              - not_null
+          - name: final_amount
+            description: "Final transaction amount after discounts"
+            tests:
+              - not_null
+              - positive_values
+          - name: created_at
+            description: "Timestamp when transaction was created"
+            tests:
+              - not_null
+
+      - name: transaction_items
+        description: "Individual items within each transaction"
+        columns:
+          - name: transaction_id
+            description: "Foreign key to transactions table"
+            tests:
+              - not_null
+          - name: item_id
+            description: "Foreign key to menu_items table"
+            tests:
+              - not_null
+          - name: quantity
+            description: "Quantity of items purchased"
+            tests:
+              - not_null
+              - positive_values
+          - name: unit_price
+            description: "Price per unit of the item"
+            tests:
+              - not_null
+              - positive_values
+          - name: subtotal
+            description: "Subtotal for this item (quantity * unit_price)"
+            tests:
+              - not_null
+              - positive_values
+          - name: created_at
+            description: "Timestamp when item was added to transaction"
+            tests:
+              - not_null
+
+      - name: users
+        description: "Customer user data and demographics"
+        columns:
+          - name: user_id
+            description: "Unique identifier for each user"
+            tests:
+              - not_null
+              - unique
+          - name: gender
+            description: "User gender (male/female/other)"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['male', 'female', 'other']
+          - name: birthdate
+            description: "User date of birth"
+            tests:
+              - not_null
+          - name: registered_at
+            description: "Timestamp when user registered"
+            tests:
+              - not_null
+
+      - name: stores
+        description: "Store location and information data"
+        columns:
+          - name: store_id
+            description: "Unique identifier for each store"
+            tests:
+              - not_null
+              - unique
+          - name: store_name
+            description: "Name of the store"
+            tests:
+              - not_null
+          - name: street
+            description: "Street address of the store"
+            tests:
+              - not_null
+          - name: postal_code
+            description: "Postal code of the store location"
+            tests:
+              - not_null
+          - name: city
+            description: "City where store is located"
+            tests:
+              - not_null
+          - name: state
+            description: "State where store is located"
+            tests:
+              - not_null
+          - name: latitude
+            description: "Geographic latitude coordinate"
+          - name: longitude
+            description: "Geographic longitude coordinate"
+
+      - name: menu_items
+        description: "Product catalog and pricing information"
+        columns:
+          - name: item_id
+            description: "Unique identifier for each menu item"
+            tests:
+              - not_null
+              - unique
+          - name: item_name
+            description: "Name of the menu item"
+            tests:
+              - not_null
+          - name: category
+            description: "Product category (coffee/non-coffee)"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['coffee', 'non-coffee']
+          - name: price
+            description: "Price of the menu item"
+            tests:
+              - not_null
+              - positive_values
+          - name: is_seasonal
+            description: "Flag indicating if item is seasonal"
+            tests:
+              - not_null
+          - name: available_from
+            description: "Start date for seasonal availability"
+          - name: available_to
+            description: "End date for seasonal availability"
+
+      - name: payment_methods
+        description: "Available payment methods and categories"
+        columns:
+          - name: method_id
+            description: "Unique identifier for each payment method"
+            tests:
+              - not_null
+              - unique
+          - name: method_name
+            description: "Name of the payment method"
+            tests:
+              - not_null
+          - name: category
+            description: "Payment method category (cash/card/ewallet)"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['cash', 'card', 'ewallet']
+
+      - name: vouchers
+        description: "Promotional vouchers and discount information"
+        columns:
+          - name: voucher_id
+            description: "Unique identifier for each voucher"
+            tests:
+              - not_null
+              - unique
+          - name: voucher_code
+            description: "Voucher code for redemption"
+            tests:
+              - not_null
+          - name: discount_type
+            description: "Type of discount (percentage/fixed)"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['percentage', 'fixed']
+          - name: discount_value
+            description: "Value of the discount"
+            tests:
+              - not_null
+              - positive_values
+          - name: valid_from
+            description: "Start date of voucher validity"
+            tests:
+              - not_null
+          - name: valid_to
+            description: "End date of voucher validity"
+            tests:
+              - not_null

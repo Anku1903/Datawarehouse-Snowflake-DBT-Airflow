@@ -1,0 +1,549 @@
+version: 2
+
+models:
+  - name: int_transactions_enriched
+    description: "Enriched transaction data with dimensional attributes and business logic"
+    columns:
+      - name: transaction_id
+        description: "Unique identifier for each transaction"
+        tests:
+          - not_null
+          - unique
+      - name: transaction_timestamp
+        description: "Timestamp when transaction was created"
+        tests:
+          - not_null
+      - name: transaction_date
+        description: "Date of transaction"
+        tests:
+          - not_null
+      - name: store_id
+        description: "Store where transaction occurred"
+        tests:
+          - not_null
+      - name: user_id
+        description: "Customer who made the transaction (nullable for non-members)"
+      - name: final_amount
+        description: "Final transaction amount after discounts"
+        tests:
+          - not_null
+          - positive_values
+      - name: customer_type
+        description: "Member or Non-Member classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Member', 'Non-Member']
+      - name: voucher_usage_status
+        description: "Whether voucher was used in transaction"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Voucher Used', 'No Voucher']
+      - name: transaction_value_category
+        description: "Transaction value classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Value', 'Medium Value', 'Low Value']
+      - name: basket_size_category
+        description: "Basket size classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Small Basket', 'Medium Basket', 'Large Basket']
+      - name: product_preference
+        description: "Product preference classification"
+        tests:
+          - not_null
+      - name: price_preference
+        description: "Price preference classification"
+        tests:
+          - not_null
+      - name: time_of_day
+        description: "Time of day classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Morning', 'Afternoon', 'Evening', 'Late Night']
+      - name: day_type
+        description: "Day type classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Weekend', 'Weekday']
+
+  - name: int_customer_behavior
+    description: "Customer behavior analytics with RFM segmentation and behavioral patterns"
+    columns:
+      - name: user_id
+        description: "Unique identifier for each customer"
+        tests:
+          - not_null
+          - unique
+      - name: total_transactions
+        description: "Total number of transactions by customer"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_spent
+        description: "Total amount spent by customer"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_transaction_value
+        description: "Average transaction value for customer"
+        tests:
+          - not_null
+          - positive_values
+      - name: first_visit_date
+        description: "Date of first transaction"
+        tests:
+          - not_null
+      - name: last_visit_date
+        description: "Date of last transaction"
+        tests:
+          - not_null
+      - name: days_since_last_visit
+        description: "Days since customer's last visit"
+        tests:
+          - not_null
+          - positive_values
+      - name: rfm_segment
+        description: "RFM segmentation classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Champions', 'Loyal Customers', 'Recent Customers', 'Promising', 'At Risk', 'Churned', 'New Customers']
+      - name: value_segment
+        description: "Value-based segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['VIP', 'High Value', 'Medium Value', 'Low Value']
+      - name: product_segment
+        description: "Product preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Coffee Enthusiast', 'Non-Coffee Lover', 'Mixed Preference']
+      - name: price_segment
+        description: "Price preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Premium Buyer', 'Budget Conscious', 'Mixed Price Preference']
+      - name: schedule_segment
+        description: "Schedule preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Weekend Customer', 'Weekday Customer', 'Flexible Schedule']
+      - name: discount_segment
+        description: "Discount usage segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Discount Seeker', 'Full Price Buyer', 'Moderate Discount User']
+      - name: engagement_score
+        description: "Customer engagement score (0-100)"
+        tests:
+          - not_null
+          - positive_values
+      - name: health_score
+        description: "Customer health score (0-100)"
+        tests:
+          - not_null
+          - positive_values
+
+  - name: int_store_performance
+    description: "Store performance analytics with comprehensive metrics and segmentation"
+    columns:
+      - name: store_id
+        description: "Unique identifier for each store"
+        tests:
+          - not_null
+          - unique
+      - name: store_name
+        description: "Name of the store"
+        tests:
+          - not_null
+      - name: total_transactions
+        description: "Total number of transactions at store"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_revenue
+        description: "Total revenue generated by store"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_unique_customers
+        description: "Total unique customers at store"
+        tests:
+          - not_null
+          - positive_values
+      - name: daily_avg_revenue
+        description: "Average daily revenue for store"
+        tests:
+          - not_null
+          - positive_values
+      - name: daily_avg_transactions
+        description: "Average daily transactions for store"
+        tests:
+          - not_null
+          - positive_values
+      - name: member_transaction_percentage
+        description: "Percentage of member transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: digital_payment_percentage
+        description: "Percentage of digital payments"
+        tests:
+          - not_null
+          - positive_values
+      - name: coffee_sales_percentage
+        description: "Percentage of coffee sales"
+        tests:
+          - not_null
+          - positive_values
+      - name: premium_sales_percentage
+        description: "Percentage of premium item sales"
+        tests:
+          - not_null
+          - positive_values
+      - name: revenue_segment
+        description: "Revenue-based segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Revenue', 'Medium Revenue', 'Low Revenue']
+      - name: volume_segment
+        description: "Volume-based segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Volume', 'Medium Volume', 'Low Volume']
+      - name: customer_segment
+        description: "Customer engagement segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Member Focused', 'Balanced', 'Non-Member Focused']
+      - name: payment_segment
+        description: "Payment preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Digital Preferred', 'Mixed Payment', 'Cash Preferred']
+      - name: product_segment
+        description: "Product preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Coffee Focused', 'Non-Coffee Focused', 'Balanced Menu']
+      - name: schedule_segment
+        description: "Schedule preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Morning Peak', 'Weekend Peak', 'Balanced Schedule']
+      - name: efficiency_segment
+        description: "Performance efficiency segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Efficiency', 'Medium Efficiency', 'Low Efficiency']
+      - name: performance_score
+        description: "Overall store performance score (0-100)"
+        tests:
+          - not_null
+          - positive_values
+      - name: store_health_status
+        description: "Store health indicator"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Very Active', 'Active', 'Moderate', 'Inactive']
+
+  - name: int_product_analytics
+    description: "Product performance analytics with market share and behavioral insights"
+    columns:
+      - name: item_id
+        description: "Unique identifier for each product"
+        tests:
+          - not_null
+          - unique
+      - name: item_name
+        description: "Name of the product"
+        tests:
+          - not_null
+      - name: category
+        description: "Product category"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['coffee', 'non-coffee']
+      - name: product_type
+        description: "Product type classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Coffee', 'Non-Coffee', 'Other']
+      - name: price_tier
+        description: "Price tier classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Budget', 'Standard', 'Premium', 'Unknown']
+      - name: total_quantity_sold
+        description: "Total quantity sold"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_revenue
+        description: "Total revenue generated"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_transactions
+        description: "Total number of transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_customers
+        description: "Number of unique customers"
+        tests:
+          - not_null
+          - positive_values
+      - name: unique_stores_sold
+        description: "Number of stores where product was sold"
+        tests:
+          - not_null
+          - positive_values
+      - name: daily_avg_quantity_sold
+        description: "Average daily quantity sold"
+        tests:
+          - not_null
+          - positive_values
+      - name: daily_avg_revenue
+        description: "Average daily revenue"
+        tests:
+          - not_null
+          - positive_values
+      - name: member_transaction_percentage
+        description: "Percentage of member transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: customer_penetration_rate
+        description: "Customer penetration rate"
+        tests:
+          - not_null
+          - positive_values
+      - name: digital_payment_percentage
+        description: "Percentage of digital payments"
+        tests:
+          - not_null
+          - positive_values
+      - name: morning_transaction_percentage
+        description: "Percentage of morning transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: weekend_transaction_percentage
+        description: "Percentage of weekend transactions"
+        tests:
+          - not_null
+          - positive_values
+      - name: revenue_segment
+        description: "Revenue-based segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Revenue', 'Medium Revenue', 'Low Revenue']
+      - name: volume_segment
+        description: "Volume-based segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Volume', 'Medium Volume', 'Low Volume']
+      - name: customer_segment
+        description: "Customer preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Member Preferred', 'Balanced', 'Non-Member Preferred']
+      - name: payment_segment
+        description: "Payment preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Digital Preferred', 'Mixed Payment', 'Cash Preferred']
+      - name: time_segment
+        description: "Time preference segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Morning Product', 'Weekend Product', 'All Day Product']
+      - name: basket_segment
+        description: "Basket analysis segmentation"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Basket Builder', 'Quick Purchase', 'Mixed Basket']
+      - name: performance_score
+        description: "Product performance score (0-100)"
+        tests:
+          - not_null
+          - positive_values
+      - name: product_health_status
+        description: "Product health indicator"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Very Active', 'Active', 'Moderate', 'Inactive']
+
+  - name: int_time_dimension
+    description: "Comprehensive time dimension with business-relevant attributes and Malaysian context"
+    columns:
+      - name: date_value
+        description: "Date value"
+        tests:
+          - not_null
+          - unique
+      - name: year
+        description: "Year number"
+        tests:
+          - not_null
+          - positive_values
+      - name: month
+        description: "Month number (1-12)"
+        tests:
+          - not_null
+          - positive_values
+      - name: day
+        description: "Day number (1-31)"
+        tests:
+          - not_null
+          - positive_values
+      - name: day_of_year
+        description: "Day of year (1-366)"
+        tests:
+          - not_null
+          - positive_values
+      - name: day_of_week
+        description: "Day of week (0-6, 0=Sunday)"
+        tests:
+          - not_null
+          - positive_values
+      - name: quarter
+        description: "Quarter number (1-4)"
+        tests:
+          - not_null
+          - positive_values
+      - name: week_of_year
+        description: "Week of year (1-53)"
+        tests:
+          - not_null
+          - positive_values
+      - name: date_string
+        description: "Date in YYYY-MM-DD format"
+        tests:
+          - not_null
+      - name: year_month
+        description: "Year-month in YYYY-MM format"
+        tests:
+          - not_null
+      - name: year_quarter
+        description: "Year-quarter in YYYY-Q format"
+        tests:
+          - not_null
+      - name: month_name
+        description: "Full month name"
+        tests:
+          - not_null
+      - name: day_name
+        description: "Full day name"
+        tests:
+          - not_null
+      - name: fiscal_year
+        description: "Fiscal year (July-June)"
+        tests:
+          - not_null
+          - positive_values
+      - name: fiscal_month
+        description: "Fiscal month (1-12)"
+        tests:
+          - not_null
+          - positive_values
+      - name: fiscal_quarter
+        description: "Fiscal quarter (1-4)"
+        tests:
+          - not_null
+          - positive_values
+      - name: is_weekday
+        description: "Whether date is a weekday"
+        tests:
+          - not_null
+      - name: is_weekend
+        description: "Whether date is a weekend"
+        tests:
+          - not_null
+      - name: is_holiday
+        description: "Whether date is a Malaysian holiday"
+        tests:
+          - not_null
+      - name: holiday_name
+        description: "Name of the holiday (if applicable)"
+      - name: is_promotional_period
+        description: "Whether date is during a promotional period"
+        tests:
+          - not_null
+      - name: promo_name
+        description: "Name of the promotional period (if applicable)"
+      - name: australian_season
+        description: "Australian season classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Summer', 'Autumn', 'Winter', 'Spring']
+      - name: northern_season
+        description: "Northern hemisphere season classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Summer', 'Autumn', 'Winter', 'Spring']
+      - name: business_season
+        description: "Business season classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Holiday Season', 'Regular Season']
+      - name: business_period
+        description: "Business period classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['New Year Period', 'Mid-Year Period', 'Year-End Period', 'Standard Period']
+      - name: academic_period
+        description: "Academic period classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Academic Year', 'Academic Break']
+      - name: weather_season
+        description: "Weather season classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Dry Season', 'Wet Season']
+      - name: is_business_day
+        description: "Whether date is a business day"
+        tests:
+          - not_null
+      - name: is_special_day
+        description: "Whether date is a special day (holiday or promotion)"
+        tests:
+          - not_null
